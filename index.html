@@ -189,7 +189,8 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 .info dd{ color:var(--ink); }
 .hours li{ display:grid; grid-template-columns:2em minmax(0,1fr); gap:10px; }
 .hours li + li{ margin-top:2px; }
-.visit .btns{ justify-content:flex-start; margin-top:24px; }
+.visit .btns{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; max-width:440px; margin-top:24px; } /* 버튼 3개 = 카톡 한 줄 + 둘 나란히(화면 검토 #5) */
+.visit .btns .btn.solid{ grid-column:1 / -1; }
 .mapframe{ width:100%; height:300px; border:0; border-radius:var(--r); background:var(--line); }
 
 /* 푸터 */
@@ -263,6 +264,10 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 @keyframes gy-card-safe{ to{ transform:none; } }
 @keyframes gy-env-safe{ to{ opacity:0; visibility:hidden; } }
 
+@media (min-width:900px) and (max-width:1199.98px){
+  .cover .btns{ gap:8px; }
+  .cover .btn{ padding:0 14px; font-size:.9rem; } /* 920 폭 「네이버 플레이스」 홀로 줄바꿈(화면 검토 #5) */
+}
 @media (max-width:899.98px){
   :root{ --head:103px; }
   .site-head .bar{ min-height:60px; gap:12px; }
@@ -390,9 +395,8 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
         <div class="grid">
           <figure class="arch"><img src="gy-room.webp" alt="스탠드 조명과 관리 기기가 놓인 고요에스테틱 관리실" width="880" height="1100" loading="lazy" decoding="async" /></figure>
           <div class="body">
-            <h2 class="sh" id="about-h"><span class="label" lang="en">Greeting</span><span class="en" lang="en">Greeting</span><span class="ko">인사말</span></h2>
-            <p>신부님들을 위한 웨딩관리 전문점입니다 <span class="nw">(슬리밍 독소배출)</span></p>
-            <p>등드름, 가드름, 모공각화증도 많은 <span class="nw">임상 보유</span></p>
+            <h2 class="sh" id="about-h"><span class="label" lang="en">Dear Bride</span><span class="en" lang="en">Greeting</span><span class="ko">인사말</span></h2>
+            <p>신부님들을 위한 웨딩관리 <span class="nw">전문점입니다</span></p>
             <dl class="facts">
               <div><dt>경력</dt><dd>피부 전공 후 에스테틱+피부과 <span class="nw">경력 12년차</span></dd></div>
               <div><dt>예약</dt><dd><span class="nw">100%</span> 예약제, 1인샵으로 편안하게 <span class="nw">진행 됩니다</span></dd></div>
@@ -420,7 +424,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
         </ol>
         <div class="snaps">
           <img src="gy-c1.webp" alt="스톤으로 팔을 관리하는 모습" width="640" height="800" loading="lazy" decoding="async" />
-          <img src="gy-c2.webp" alt="데콜테를 손으로 관리하는 모습" width="608" height="760" loading="lazy" decoding="async" />
+          <img src="gy-c2.webp" alt="데콜테를 손으로 관리하는 모습" width="480" height="600" loading="lazy" decoding="async" />
           <img src="gy-c3.webp" alt="등을 손으로 관리하는 모습" width="576" height="720" loading="lazy" decoding="async" />
         </div>
       </div>
