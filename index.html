@@ -59,6 +59,7 @@ section[id]{ scroll-margin-top:calc(var(--head) + 10px); }
   --accent:#B0B070; --accent-t:#5E6236;
   --band:#2F3A22; --band-ink:#F4F3EC; --band-body:#D3D7C2; --band-mute:#BAC09C; --band-line:#56603F;
   --foot:#252E1A;
+  --env:#E2E5D2; --env-side:#D8DCC4; --env-bot:#E9ECDC; --env-flap:#DDE1CB; --seal:#5E6236;
   --ko:"GY Ko",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:"GY Serif","GY Ko",-apple-system,"Malgun Gothic",sans-serif;
   --sans:"GY Sans","GY Ko",-apple-system,"Malgun Gothic",sans-serif;
@@ -74,7 +75,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 .card > *{ position:relative; }
 .orn{ display:block; position:relative; width:96px; height:9px; margin:20px auto; background:linear-gradient(var(--frame),var(--frame)) center / 100% 1px no-repeat; }
 .orn::after{ content:""; position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-4px 0 0 -4px; transform:rotate(45deg); background:var(--card); border:1px solid var(--accent); }
-.label{ font-family:var(--sans); font-size:.72rem; letter-spacing:.34em; text-transform:uppercase; color:var(--accent-t); }
+.label{ font-family:var(--sans); font-weight:400; font-size:.72rem; letter-spacing:.34em; text-transform:uppercase; color:var(--accent-t); }
 .sh{ text-align:center; }
 .sh .label{ display:block; }
 .sh .en{ display:block; margin-top:14px; font-family:var(--serif); font-style:italic; font-weight:500; font-size:clamp(2.4rem,5.4vw,3.8rem); line-height:1.05; color:var(--ink); }
@@ -229,6 +230,32 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   .visit .grid{ grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:start; }
   .mapframe{ height:100%; min-height:420px; }
 }
+/* 표지 봉투 열림(v0.2 · PC만 · 다올 요청) — 닫힌 봉투 → 봉인 떨어짐 → 덮개 열림 → 초대장이 올라옴 → 봉투가 내려가며 사라짐 · setTimeout 구동(모션 강제 재생) · JS 없으면 봉투 없음 · 7초 안전장치 */
+.cover .stage{ position:relative; }
+.env{ display:none; }
+@media (min-width:900px){
+  .cover .stage{ perspective:1800px; }
+  .js .cover .stage .env{ display:block; position:absolute; inset:0; pointer-events:none; }
+  .js .cover .stage .card{ z-index:2; transform:translateY(3%) scale(.9); transition:transform .85s cubic-bezier(.3,0,.2,1); }
+  .js .cover .env-back{ z-index:1; background:var(--env); border:1px solid var(--frame); border-radius:var(--r); box-shadow:0 24px 60px rgba(0,0,0,.08); }
+  .js .cover .env-l, .js .cover .env-r, .js .cover .env-b{ z-index:3; transition:transform .8s ease, opacity .6s ease; }
+  .js .cover .env-l{ background:linear-gradient(90deg,var(--env-side),var(--env)); clip-path:polygon(0 0,50% 56%,0 100%); }
+  .js .cover .env-r{ background:linear-gradient(270deg,var(--env-side),var(--env)); clip-path:polygon(100% 0,50% 56%,100% 100%); }
+  .js .cover .env-b{ background:linear-gradient(0deg,var(--env-bot),var(--env)); clip-path:polygon(0 100%,50% 48%,100% 100%); }
+  .js .cover .env-f{ z-index:4; background:linear-gradient(180deg,var(--env),var(--env-flap)); clip-path:polygon(0 0,100% 0,50% 60%); transform-origin:50% 0; transition:transform .7s cubic-bezier(.5,0,.3,1), opacity .25s ease .45s; }
+  .js .cover .stage .env-seal{ z-index:5; inset:auto; left:50%; top:60%; width:84px; height:84px; margin:-42px 0 0 -42px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--seal); box-shadow:inset 0 0 0 5px var(--seal), inset 0 0 0 6px rgba(255,255,255,.35); color:var(--card); font-family:var(--sans); font-size:1.9rem; line-height:1; transition:transform .45s ease, opacity .45s ease; }
+  .cover .stage.s1 .env-seal{ transform:scale(1.18); opacity:0; }
+  .cover .stage.s2 .env-f{ transform:rotateX(180deg); opacity:0; }
+  .cover .stage.s3 .card{ transform:translateY(-15%) scale(.9); }
+  .cover .stage.s4 .card{ transform:none; transition-duration:.95s; }
+  .cover .stage.s4 .env-back, .cover .stage.s4 .env-l, .cover .stage.s4 .env-r, .cover .stage.s4 .env-b{ transform:translateY(36%); opacity:0; transition:transform .8s ease, opacity .35s ease; }
+  .js .cover .stage.done .env{ display:none; }
+  .js .cover .stage:not(.s4) .card{ animation:gy-card-safe .01s 7s forwards; }
+  .js .cover .stage:not(.done) .env{ animation:gy-env-safe .01s 7s forwards; }
+}
+@keyframes gy-card-safe{ to{ transform:none; } }
+@keyframes gy-env-safe{ to{ opacity:0; visibility:hidden; } }
+
 @media (max-width:899.98px){
   :root{ --head:103px; }
   .site-head .bar{ min-height:60px; gap:12px; }
@@ -241,6 +268,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   .site-foot{ padding-bottom:calc(64px + 56px); }
   .cover{ padding:10px 0; }
   .cover .wrap{ padding:0 10px; }
+  .cover .ph{ height:20svh; }
   .cover .txt{ padding:20px 8px 22px; }
   .cover h1{ margin-top:10px; }
   .cover h1 .en{ margin-top:8px; }
@@ -254,13 +282,17 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   .cover .kicker{ display:none; }
   .cover h1{ margin-top:0; }
   .cover .pts{ display:none; }
-  .cover .orn{ margin:8px auto; }
+  .cover .orn{ display:none; }
+  .cover .lead{ margin-top:10px; }
   .cover .btns{ margin-top:14px; }
 }
 @media (max-width:899.98px) and (max-height:600px){
   .cover .ph{ height:12svh; min-height:64px; }
   .cover h1 .ko2{ display:none; }
   .cover .sub{ display:none; }
+  .cover .txt{ padding-top:10px; }
+  .cover h1 .it{ font-size:2rem; }
+  .cover .btns{ margin-top:10px; }
 }
 @media (max-width:439.98px){
   .cover .btns, .price .btns, .visit .btns{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; width:100%; }
@@ -278,7 +310,8 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 }
 @media (max-width:379.98px){
   .logo .kn{ display:none; }
-  .snav{ gap:13px; padding:0 16px; }
+  .snav{ gap:11px; padding:0 14px; }
+  .info > div{ grid-template-columns:4.2em minmax(0,1fr); gap:10px; }
   .snav a{ font-size:.82rem; }
 }
 @media print{ .quick, .site-head{ display:none; } }
@@ -312,6 +345,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 <main id="main">
   <section class="cover" id="top" aria-labelledby="hero-h">
     <div class="wrap">
+      <div class="stage">
       <div class="card">
         <div class="ph">
           <picture>
@@ -332,6 +366,13 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
             <a class="btn" href="https://m.place.naver.com/place/1156109231/home" target="_blank" rel="noopener">네이버 플레이스</a>
           </div>
         </div>
+      </div>
+      <div class="env env-back" aria-hidden="true"></div>
+      <div class="env env-l" aria-hidden="true"></div>
+      <div class="env env-r" aria-hidden="true"></div>
+      <div class="env env-b" aria-hidden="true"></div>
+      <div class="env env-f" aria-hidden="true"></div>
+      <div class="env env-seal" aria-hidden="true"><span lang="en">G</span></div>
       </div>
     </div>
   </section>
@@ -389,7 +430,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
           <figure class="pic b"><img src="gy-bouquet.webp" alt="흰 칼라 부케를 든 신부의 드레스" width="800" height="1000" loading="lazy" decoding="async" /></figure>
         </div>
         <ol class="menu reveal">
-          <li><h3>시그니처 패키지</h3><p class="tg">고요의 정석 웨딩케어</p><p class="ds">승모근 · 팔뚝 · 데콜테 · 윤곽라인을 중심으로 수기관리와 리프팅 케어를 균형 있게 구성한 대표 웨딩 <span class="nw">패키지.</span></p></li>
+          <li><h3>시그니처 패키지</h3><p class="tg">고요의 정석 웨딩케어</p><p class="ds">승모근 · 팔뚝 · 데콜테 · 윤곽라인을 중심으로 수기관리와 리프팅 케어를 균형 있게 구성한 대표 <span class="nw">웨딩 패키지.</span></p></li>
           <li><h3>하이엔드 패키지</h3><p class="tg">슬림 드레스라인 집중 케어</p></li>
           <li><h3>마터니티 패키지</h3><p class="tg">예비맘을 위한 프리미엄 웨딩케어</p></li>
           <li><h3>혼주관리 패키지</h3><p class="tg">혼주를 위한 품격 있는 관리</p></li>
@@ -446,7 +487,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
             <dl class="info">
               <div><dt>주소</dt><dd>울산 남구 <span class="nw">번영로246번길 1 1층</span></dd></div>
               <div><dt>위치</dt><dd>세이브존 앞 위치</dd></div>
-              <div><dt>주차</dt><dd>주차는 가게 자동문 바로 앞에 항상 비워뒀으니 그자리에 <span class="nw">하시면 됩니다!</span></dd></div>
+              <div><dt>주차</dt><dd>주차는 가게 자동문 바로 앞에 항상 비워뒀으니 <span class="nw">그자리에 하시면 됩니다!</span></dd></div>
               <div><dt>영업시간</dt><dd><ul class="hours">
                 <li><span>월</span><span class="nw">10:00 - 21:00</span></li>
                 <li><span>화</span><span class="nw">10:00 - 21:00</span></li>
@@ -488,6 +529,17 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   <a href="#visit">오시는 길</a>
 </nav>
 
+<script>
+/* 표지 봉투 열림 — PC(900 이상)만 · 누르거나 Tab으로 들어오면 바로 열림 */
+(function(){
+  var st=document.querySelector('.cover .stage'); if(!st) return;
+  if(!(window.matchMedia && window.matchMedia('(min-width:900px)').matches)){ st.classList.add('done'); return; }
+  var steps=[[650,'s1'],[1050,'s2'],[1750,'s3'],[2600,'s4'],[3600,'done']], timers=[];
+  steps.forEach(function(t){ timers.push(setTimeout(function(){ st.classList.add(t[1]); }, t[0])); });
+  function skip(){ if(st.classList.contains('s4')) return; timers.forEach(clearTimeout); st.classList.add('s1','s2','s3','s4'); setTimeout(function(){ st.classList.add('done'); }, 1000); }
+  st.addEventListener('click', skip); st.addEventListener('focusin', skip);
+})();
+</script>
 <script>
 (function(){
   var items=[].slice.call(document.querySelectorAll('.reveal'));
