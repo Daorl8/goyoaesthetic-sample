@@ -51,6 +51,7 @@ section[id]{ scroll-margin-top:calc(var(--head) + 10px); }
 @font-face{ font-family:"GY Ko"; src:url("gy-pretendard.woff2") format("woff2"); font-weight:300 700; font-display:swap; }
 @font-face{ font-family:"GY Serif"; src:url("gy-cormorant-i.woff2") format("woff2"); font-weight:400 600; font-style:italic; font-display:swap; }
 @font-face{ font-family:"GY Sans"; src:url("gy-questrial.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face{ font-family:"GY Display"; src:url("gy-gilda.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
 @font-face{ font-family:"GY Script"; src:url("gy-script.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
 :root{
   /* 팔레트 — 화이트 세이지(기본 시안) */
@@ -106,7 +107,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 .cover .kicker{ font-family:var(--sans); font-size:.72rem; letter-spacing:.34em; text-transform:uppercase; color:var(--accent-t); }
 .cover h1{ margin-top:16px; font-weight:400; color:var(--ink); }
 .cover h1 .ko2{ display:block; font-size:.86rem; font-weight:500; letter-spacing:.2em; color:var(--mute); }
-.cover h1 .en{ display:block; margin-top:14px; padding-left:.2em; font-family:var(--sans); font-weight:400; font-size:clamp(2.9rem,13vw,6.4rem); line-height:.95; letter-spacing:.2em; white-space:nowrap; overflow-wrap:normal; }
+.cover h1 .en{ display:block; margin-top:14px; padding-left:.22em; font-family:"GY Display",var(--serif); font-weight:400; font-size:clamp(2.9rem,13vw,6.4rem); line-height:.95; letter-spacing:.22em; white-space:nowrap; overflow-wrap:normal; }
 .cover h1 .it{ display:block; margin-top:-.08em; font-family:var(--script); font-weight:400; font-size:clamp(2.2rem,8vw,4.2rem); line-height:1.1; color:var(--accent-t); }
 .cover h1 .ko{ display:block; margin-top:6px; font-size:.95rem; font-weight:500; letter-spacing:.42em; padding-left:.42em; color:var(--ink); }
 .cover .lead{ font-size:clamp(1.15rem,2vw,1.5rem); font-weight:500; line-height:1.5; color:var(--ink); }
@@ -123,8 +124,8 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 .greet .sh{ text-align:left; }
 .greet .sh .label{ display:flex; align-items:center; gap:12px; }
 .greet .sh .label::before{ content:""; width:28px; height:1px; background:var(--accent); }
-.greet .body > p:not([class]){ margin-top:28px; font-size:clamp(1.1rem,1.8vw,1.3rem); font-weight:500; line-height:1.65; color:var(--ink); }
-.greet .body > p:not([class]) + p:not([class]){ margin-top:12px; font-size:1.02rem; font-weight:400; color:var(--body); }
+.greet .body > p:not(.sign){ margin-top:28px; font-size:clamp(1.1rem,1.8vw,1.3rem); font-weight:500; line-height:1.65; color:var(--ink); }
+.greet .body > p:not(.sign) + p:not(.sign){ margin-top:12px; font-size:1.02rem; font-weight:400; color:var(--body); }
 .facts{ margin-top:28px; border-top:1px solid var(--frame); }
 .facts > div{ display:grid; grid-template-columns:4.4em minmax(0,1fr); gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
 .facts dt{ font-size:.86rem; font-weight:600; color:var(--accent-t); }
@@ -253,6 +254,12 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   .js .cover .stage:not(.s4) .card{ animation:gy-card-safe .01s 7s forwards; }
   .js .cover .stage:not(.done) .env{ animation:gy-env-safe .01s 7s forwards; }
 }
+/* 스크롤 떠오르기(v0.2.1 · 다올 요청) — 섹션 카드가 먼저, 그 안 제목 · 문단 · 목록 줄 · 사진이 차례로 아래에서 떠오름 · 한 번에 들어온 것끼리 0.09초 간격 · JS 없으면 그대로 보임 */
+.js .rise{ opacity:0; transform:translateY(30px); transition:opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+.js .rise.is-in{ opacity:1; transform:none; }
+.js .card.rise{ transform:translateY(48px); }
+.js .card.rise.is-in{ transform:none; }
+@media print{ .js .rise{ opacity:1; transform:none; transition:none; } }
 @keyframes gy-card-safe{ to{ transform:none; } }
 @keyframes gy-env-safe{ to{ opacity:0; visibility:hidden; } }
 
@@ -379,7 +386,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="sec greet" id="about" aria-labelledby="about-h">
     <div class="wrap">
-      <div class="card reveal">
+      <div class="card rise">
         <div class="grid">
           <figure class="arch"><img src="gy-room.webp" alt="스탠드 조명과 관리 기기가 놓인 고요에스테틱 관리실" width="880" height="1100" loading="lazy" decoding="async" /></figure>
           <div class="body">
@@ -399,7 +406,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="sec care" id="care" aria-labelledby="care-h">
     <div class="wrap">
-      <div class="card reveal">
+      <div class="card rise">
         <h2 class="sh" id="care-h"><span class="label" lang="en">Programme</span><span class="en" lang="en">Care</span><span class="ko">관리 안내</span></h2>
         <span class="orn" aria-hidden="true"></span>
         <ol class="order">
@@ -422,14 +429,14 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="package" id="package" aria-labelledby="package-h">
     <div class="wrap">
-      <h2 class="sh reveal" id="package-h"><span class="label" lang="en">The Package</span><span class="en" lang="en">Wedding Package</span><span class="ko">웨딩 패키지</span></h2>
+      <h2 class="sh rise" id="package-h"><span class="label" lang="en">The Package</span><span class="en" lang="en">Wedding Package</span><span class="ko">웨딩 패키지</span></h2>
       <span class="orn" aria-hidden="true"></span>
       <div class="grid">
-        <div class="pics reveal">
+        <div class="pics">
           <figure class="pic a"><img src="gy-veil2.webp" alt="반짝이는 베일과 드레스 뒷모습" width="800" height="1000" loading="lazy" decoding="async" /></figure>
           <figure class="pic b"><img src="gy-bouquet.webp" alt="흰 칼라 부케를 든 신부의 드레스" width="800" height="1000" loading="lazy" decoding="async" /></figure>
         </div>
-        <ol class="menu reveal">
+        <ol class="menu">
           <li><h3>시그니처 패키지</h3><p class="tg">고요의 정석 웨딩케어</p><p class="ds">승모근 · 팔뚝 · 데콜테 · 윤곽라인을 중심으로 수기관리와 리프팅 케어를 균형 있게 구성한 대표 <span class="nw">웨딩 패키지.</span></p></li>
           <li><h3>하이엔드 패키지</h3><p class="tg">슬림 드레스라인 집중 케어</p></li>
           <li><h3>마터니티 패키지</h3><p class="tg">예비맘을 위한 프리미엄 웨딩케어</p></li>
@@ -443,7 +450,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="sec timing" id="timing" aria-labelledby="timing-h">
     <div class="wrap">
-      <div class="card reveal">
+      <div class="card rise">
         <h2 class="sh" id="timing-h"><span class="label" lang="en">Save the Date</span><span class="en" lang="en">When to Start</span><span class="ko">관리 시작 시기</span></h2>
         <ol class="dates">
           <li><span class="w" lang="en">10</span><span class="u">주 관리</span><span class="t">본식 3개월 전</span></li>
@@ -457,7 +464,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="sec price" id="price" aria-labelledby="price-h">
     <div class="wrap">
-      <div class="card reveal">
+      <div class="card rise">
         <h2 class="sh" id="price-h"><span class="label" lang="en">Reply Card</span><span class="en" lang="en">Price</span><span class="ko">가격 안내</span></h2>
         <span class="orn" aria-hidden="true"></span>
         <div class="trial">
@@ -480,7 +487,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 
   <section class="sec visit" id="visit" aria-labelledby="visit-h">
     <div class="wrap">
-      <div class="card reveal">
+      <div class="card rise">
         <h2 class="sh" id="visit-h"><span class="label" lang="en">Location</span><span class="en" lang="en">Visit</span><span class="ko">오시는 길</span></h2>
         <div class="grid">
           <div>
@@ -538,6 +545,27 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
   steps.forEach(function(t){ timers.push(setTimeout(function(){ st.classList.add(t[1]); }, t[0])); });
   function skip(){ if(st.classList.contains('s4')) return; timers.forEach(clearTimeout); st.classList.add('s1','s2','s3','s4'); setTimeout(function(){ st.classList.add('done'); }, 1000); }
   st.addEventListener('click', skip); st.addEventListener('focusin', skip);
+})();
+</script>
+<script>
+/* 스크롤 떠오르기 — 카드 안 요소에 .rise를 붙이고, 화면에 같이 들어온 것끼리 순서대로 0.09초씩 늦게 · 1.6초 · 숨은 탭 폴백 */
+(function(){
+  var SEL=['.greet .arch','.greet .sh','.greet .body > p','.greet .facts > div','.care .sh','.care .order li','.care .snaps img','.package .orn','.package .pic','.package .menu li','.timing .sh','.timing .dates li','.timing .close','.price .sh','.price .trial','.price .prices li','.price .note','.price .btns','.visit .sh','.visit .info > div','.visit .btns','.visit .mapframe'];
+  SEL.forEach(function(q){ [].forEach.call(document.querySelectorAll(q),function(el){ el.classList.add('rise'); }); });
+  var items=[].slice.call(document.querySelectorAll('.rise'));
+  function showBatch(list){ list.sort(function(a,b){ return items.indexOf(a)-items.indexOf(b); }); list.forEach(function(el,k){ el.style.transitionDelay=(Math.min(k,8)*0.09)+'s'; el.classList.add('is-in'); }); }
+  function inView(el){ var r=el.getBoundingClientRect(); return r.top < window.innerHeight*0.92 && r.bottom > 0; }
+  var io=null;
+  if('IntersectionObserver' in window){
+    io=new IntersectionObserver(function(es){ var b=[]; es.forEach(function(e){ if(e.isIntersecting){ b.push(e.target); io.unobserve(e.target); } }); if(b.length) showBatch(b); },{threshold:0, rootMargin:'0px 0px -8% 0px'});
+    items.forEach(function(el){ io.observe(el); });
+  } else { items.forEach(function(el){ el.classList.add('is-in'); }); }
+  setTimeout(function(){
+    if(!io || document.visibilityState==='hidden'){ items.forEach(function(el){ el.classList.add('is-in'); }); return; }
+    showBatch(items.filter(function(el){ return !el.classList.contains('is-in') && inView(el); }));
+  },1600);
+  var tk=false;
+  window.addEventListener('scroll',function(){ if(tk) return; tk=true; requestAnimationFrame(function(){ tk=false; var b=items.filter(function(el){ return !el.classList.contains('is-in') && el.getBoundingClientRect().top < window.innerHeight; }); if(b.length){ b.forEach(function(el){ if(io) io.unobserve(el); }); showBatch(b); } }); },{passive:true});
 })();
 </script>
 <script>
