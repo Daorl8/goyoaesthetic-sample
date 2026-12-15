@@ -125,7 +125,6 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 .greet .sh .label{ display:flex; align-items:center; gap:12px; }
 .greet .sh .label::before{ content:""; width:28px; height:1px; background:var(--accent); }
 .greet .body > p:not(.sign){ margin-top:28px; font-size:clamp(1.1rem,1.8vw,1.3rem); font-weight:500; line-height:1.65; color:var(--ink); }
-.greet .body > p:not(.sign) + p:not(.sign){ margin-top:12px; font-size:1.02rem; font-weight:400; color:var(--body); }
 .facts{ margin-top:28px; border-top:1px solid var(--frame); }
 .facts > div{ display:grid; grid-template-columns:4.4em minmax(0,1fr); gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
 .facts dt{ font-size:.86rem; font-weight:600; color:var(--accent-t); }
@@ -544,11 +543,12 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
 /* 표지 봉투 열림 — PC(900 이상)만 · 누르거나 Tab으로 들어오면 바로 열림 */
 (function(){
   var st=document.querySelector('.cover .stage'); if(!st) return;
-  if(!(window.matchMedia && window.matchMedia('(min-width:900px)').matches)){ st.classList.add('done'); return; }
+  if(!(window.matchMedia && window.matchMedia('(min-width:900px)').matches)){ st.classList.add('s1','s2','s3','s4','done'); return; } /* 모바일 = 봉투 없이 열린 상태(회전해도 카드 축소 없음 · 코드 검토 #2) */
   var steps=[[650,'s1'],[1050,'s2'],[1750,'s3'],[2600,'s4'],[3600,'done']], timers=[];
   steps.forEach(function(t){ timers.push(setTimeout(function(){ st.classList.add(t[1]); }, t[0])); });
   function skip(){ if(st.classList.contains('s4')) return; timers.forEach(clearTimeout); st.classList.add('s1','s2','s3','s4'); setTimeout(function(){ st.classList.add('done'); }, 1000); }
-  st.addEventListener('click', skip); st.addEventListener('focusin', skip);
+  st.addEventListener('click', function(e){ if(!st.classList.contains('done') && e.target.closest && e.target.closest('a')) e.preventDefault(); skip(); }); /* 봉투가 다 열리기(done) 전 밑 버튼 클릭은 열기만(코드 검토 #1 · 누르는 순간 focusin이 먼저 s4를 붙여 done 기준) */
+  st.addEventListener('focusin', skip);
 })();
 </script>
 <script>
@@ -568,6 +568,7 @@ body{ background:var(--bg); color:var(--body); font-family:var(--ko); font-size:
     if(!io || document.visibilityState==='hidden'){ items.forEach(function(el){ el.classList.add('is-in'); }); return; }
     showBatch(items.filter(function(el){ return !el.classList.contains('is-in') && inView(el); }));
   },1600);
+  setInterval(function(){ var b=items.filter(function(el){ return !el.classList.contains('is-in') && el.getBoundingClientRect().top < window.innerHeight; }); if(b.length){ b.forEach(function(el){ if(io) io.unobserve(el); }); showBatch(b); } },700); /* rAF가 멈춰도 지나친 요소 보정(코드 검토 #3) */
   var tk=false;
   window.addEventListener('scroll',function(){ if(tk) return; tk=true; requestAnimationFrame(function(){ tk=false; var b=items.filter(function(el){ return !el.classList.contains('is-in') && el.getBoundingClientRect().top < window.innerHeight; }); if(b.length){ b.forEach(function(el){ if(io) io.unobserve(el); }); showBatch(b); } }); },{passive:true});
 })();
